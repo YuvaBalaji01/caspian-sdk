@@ -271,6 +271,9 @@ def test_message_carries_media_to_handler():
     assert seen[0].media == [{"name": "r.pdf", "mime_type": "application/pdf"}]
 
 
+
+
+
 def test_account_required_error_on_401():
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
@@ -295,6 +298,7 @@ def test_account_required_error_on_401():
     assert err.status_code == 401
     assert err.reason == "account_required"
     assert err.message == "Sign in to use paid channels."
+    assert err.detail == "Sign in to use paid channels."
     assert err.login_options == [{"start": "/v1/auth/device/start"}]
 
 
@@ -324,6 +328,7 @@ def test_insufficient_credit_error_on_402():
     assert isinstance(err, CommError)
     assert err.status_code == 402
     assert err.reason == "insufficient_credit"
+    assert err.detail == "Out of credit."
     assert err.balance_cents == 42
     assert err.payment_options[0]["url"] == "https://pay/1"
 
@@ -343,6 +348,7 @@ def test_insufficient_credit_error_on_429_monthly_cap():
     err = excinfo.value
     assert err.status_code == 429
     assert err.reason == "monthly_cap_reached"
+    assert err.detail == "Capped."
 
 
 def test_behavior_prompt_returns_text():
@@ -356,3 +362,5 @@ def test_behavior_prompt_returns_text():
     finally:
         client.close()
     assert "Slack" in guide
+
+
